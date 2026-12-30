@@ -20,7 +20,7 @@ from django.contrib.auth.decorators import login_required
 import os
 import uuid
 import requests
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone as datetime_timezone
 from knox.models import AuthToken
 from knox.settings import CONSTANTS
 from django.utils import timezone
@@ -403,7 +403,7 @@ def update_currency_pairs():
         if "conversion_rates" not in data:
             raise ValueError("Invalid API response: missing conversion_rates")
         
-        organization.currency_update_time = datetime.now(timezone.utc)
+        organization.currency_update_time = datetime.now(datetime_timezone.utc)
         organization.currency_conversion_rates = data["conversion_rates"]
         organization.save()
         return data["conversion_rates"]
@@ -436,7 +436,7 @@ def get_currency_pairs(request):
             "updated_at": organization.currency_update_time.isoformat() if organization.currency_update_time else None
         }, status=status.HTTP_200_OK)
     
-    if organization.currency_update_time < datetime.now(timezone.utc) - timedelta(hours=24):
+    if organization.currency_update_time < datetime.now(datetime_timezone.utc) - timedelta(hours=24):
         rates = update_currency_pairs()
         # Refresh organization to get updated timestamp
         organization.refresh_from_db()
