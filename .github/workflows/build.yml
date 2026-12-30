@@ -17,17 +17,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Set up Python 3.11
+      - name: Set up Python 3.12
         uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: "pip"
 
       - name: Install Python Dependencies
         run: |
           pip3 install --upgrade pip
           pip3 install --upgrade --use-pep517 -r requirements.txt
-          pip3 install --upgrade --use-pep517 phpserialize
 
       - name: Run Django Migrations
         env:

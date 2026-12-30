@@ -31,6 +31,6 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='rules',
-            constraint=models.CheckConstraint(check=models.Q(models.Q(('organization__isnull', False), ('project__isnull', True)), models.Q(('organization__isnull', True), ('project__isnull', False)), _connector='OR'), name='release_rules_org_or_project'),
+            constraint=models.CheckConstraint(condition=models.Q(models.Q(('organization__isnull', False), ('project__isnull', True)), models.Q(('organization__isnull', True), ('project__isnull', False)), _connector='OR'), name='release_rules_org_or_project'),
         ),
     ]
