@@ -9,6 +9,7 @@ import { fetchOrg } from "../admin/functions/queries";
 import { useNavigate } from "react-router";
 import { AuthContext } from "../App";
 import ProfileNotificationSettings from "./profileNotificationSettings";
+import ProfileMcpTokens from "./profileMcpTokens";
 
 export default function ProfileDashboard() {
   const { isAuthenticated, setIsAuthenticated } = useContext(AuthContext);
@@ -131,6 +132,7 @@ export default function ProfileDashboard() {
       </Row>
       <Profile profile={profile} />
       <ProfileNotificationSettings profile={profile} />
+      <ProfileMcpTokens profile={profile} />
     </Container>
   );
 }

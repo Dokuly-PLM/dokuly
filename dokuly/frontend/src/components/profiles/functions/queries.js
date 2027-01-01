@@ -89,3 +89,15 @@ export const markAllNotificationsAsRead = () => {
   const dataPromise = promise.then((res) => res);
   return dataPromise;
 };
+
+export const fetchMcpTokens = () => {
+  return axios.get("api/mcp/tokens/", tokenConfig());
+};
+
+export const createMcpToken = (data) => {
+  return axios.post("api/mcp/tokens/", data, tokenConfig());
+};
+
+export const revokeMcpToken = (tokenId) => {
+  return axios.put(`api/mcp/tokens/${tokenId}/revoke/`, {}, tokenConfig());
+};
