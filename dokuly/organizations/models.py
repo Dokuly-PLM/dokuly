@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.contrib.postgres.fields import ArrayField, JSONField
 from tenants.azure_storage import CustomAzureStorage
-from django_cryptography.fields import encrypt
+from encrypted_model_fields.fields import EncryptedCharField
 from rest_framework_api_key.models import AbstractAPIKey
 from projects.models import Project
 
@@ -133,8 +133,8 @@ class Organization(models.Model):
     )  # 5GB in bytes (DEPRECATED - not enforced)
 
     # Component Vault
-    component_vault_api_key = encrypt(
-        models.CharField(null=True, blank=True, max_length=1024)  # DEPRECATED #TODO delete field
+    component_vault_api_key = EncryptedCharField(
+        null=True, blank=True, max_length=1024  # DEPRECATED #TODO delete field
     )
 
     stripe_subscription_ids = ArrayField(
@@ -189,9 +189,7 @@ class OrganizationAPIKey(AbstractAPIKey):
         blank=True  # Allows the M2M field to be empty, acting as a wildcard
     )
 
-    encrypted_api_key = encrypt(
-        models.CharField(null=True, blank=True, max_length=2048)
-    )
+    encrypted_api_key = EncryptedCharField(null=True, blank=True, max_length=2048)
 
     # def save(self, *args, **kwargs):
     #     if self.pk:  # This is an update
@@ -363,7 +361,7 @@ class Rules(models.Model):
         # Ensure either organization or project is set, but not both
         constraints = [
             models.CheckConstraint(
-                check=models.Q(organization__isnull=False, project__isnull=True) |
+                condition=models.Q(organization__isnull=False, project__isnull=True) |
                 models.Q(organization__isnull=True, project__isnull=False),
                 name='release_rules_org_or_project'
             )

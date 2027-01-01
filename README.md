@@ -50,3 +50,11 @@ The project relies on your contributions to stay updated with the latest feature
 
 Please submit issues and feature requests. This helps us see the users' needs, and make a smooth experience.
 Bug fixes and PRs are highly appreciated.
+
+## Django 6 upgrade
+
+The backend now uses Python 3.12 and Django 6.1.4. `django-cryptography` has been replaced with `django-encrypted-model-fields`; migration `0064_encrypted_fields_django6` converts the existing encrypted organization fields while preserving their values.
+
+Verification covered fresh and legacy-data PostgreSQL migrations, forward and reverse encryption conversion, Django system and migration checks, 17 app tests, and the Docker build.
+
+If `FIELD_ENCRYPTION_KEY` is not set, a stable fallback is derived from `SECRET_KEY`. Configure a dedicated `FIELD_ENCRYPTION_KEY` for production.

@@ -7,5 +7,5 @@ class ProductionTestCase(TestCase):
     
     def test_get_production(self):
         serial_number = Production.objects.get(serial_number="ASM1 0001")
-        self.assertEquals(serial_number.serial_number, "ASM1 0001")
+        self.assertEqual(serial_number.serial_number, "ASM1 0001")
 

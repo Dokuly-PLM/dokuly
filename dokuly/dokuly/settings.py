@@ -5,6 +5,8 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.0/ref/settings/
 """
 
+import base64
+import hashlib
 import os
 from datetime import timedelta
 from importlib import util
@@ -64,6 +66,7 @@ INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "corsheaders",
     "accounts",
     "knox",
@@ -74,6 +77,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_api_key",
     "drf_yasg",
+    "encrypted_model_fields",
     "frontend",
     "organizations.apps.OrganizationsConfig",
     "projects",
@@ -195,6 +199,7 @@ if not testing_server:
     MIDDLEWARE.append("debug_toolbar.middleware.DebugToolbarMiddleware")
 
 AUTH_USER_MODEL = "auth.User"
+DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 if local_server:
     print("Running dev...")
@@ -226,7 +231,6 @@ else:
     print("Running PRODUCTION")
     DEBUG = False
     CSRF_COOKIE_SECURE = True
-    SECURE_BROWSER_XSS_FILTER = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
     CORS_ORIGIN_ALLOW_ALL = True
@@ -241,7 +245,6 @@ else:
         "fullscreen": ["'self'"],
         "geolocation": ["'self'"],
         "gyroscope": ["'self'"],
-        "interest-cohort": ["'self'"],
         "magnetometer": ["'self'"],
         "microphone": ["'self'"],
         "midi": ["'self'"],
@@ -360,7 +363,6 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
-USE_L10N = True
 USE_TZ = True
 
 # ____________________________________________________________________________________________________________________
@@ -396,8 +398,10 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, "public_page/static/"),
 ]
 
-DEFAULT_FILE_STORAGE = "tenants.azure_storage.CustomAzureStorage"  # Keep this here. Azure storage reconfigured for local root.
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STORAGES = {
+    "default": {"BACKEND": "tenants.azure_storage.CustomAzureStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
 
 # ____________________________________________________________________________________________________________________
 # Media files
@@ -423,7 +427,7 @@ if local_server or testing_server:
         MEDIA_URL = os.path.join("/dokuly_image/", "media/")
         MEDIA_ROOT = os.path.join("/dokuly_image/", "media/")
         print("Using local storage, container config not found")
-        DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
+        STORAGES["default"]["BACKEND"] = "django.core.files.storage.FileSystemStorage"
 
 # ____________________________________________________________________________________________________________________
 
@@ -465,10 +469,15 @@ if local_server:
 
 # Cryptography
 FIELD_ENCRYPTION_KEY = os.getenv("FIELD_ENCRYPTION_KEY")
-if local_server:
-    # For the local self hosting, if the field encryption key is not set, we set it to a default value
+if local_server or testing_server:
+    # For local self hosting and tests, use a default key when none is configured.
     FIELD_ENCRYPTION_KEY = os.getenv("FIELD_ENCRYPTION_KEY", "eFBmelEr4kgibnGbt4Admrd634hef54gegwefbbfZz4=")
     # For best security practices, please set the FIELD_ENCRYPTION_KEY to a random string in your .env file
+if not FIELD_ENCRYPTION_KEY:
+    # Preserve access for existing installations while allowing a dedicated production key.
+    FIELD_ENCRYPTION_KEY = base64.urlsafe_b64encode(
+        hashlib.sha256(str(SECRET_KEY).encode("utf-8")).digest()
+    ).decode("ascii")
 
 # OnlyOffice Document Server
 ONLYOFFICE_JWT_SECRET = os.getenv("ONLYOFFICE_JWT_SECRET", "dokuly_dev_secret")
