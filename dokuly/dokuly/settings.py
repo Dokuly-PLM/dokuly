@@ -95,6 +95,7 @@ INSTALLED_APPS = [
     "assembly_bom",
     "eco",
     "traceability",
+    "mcp_server",
     "django_expiring_token",
 ]
 

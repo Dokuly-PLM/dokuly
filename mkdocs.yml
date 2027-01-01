@@ -20,6 +20,7 @@ nav:
     - Engineering Change Orders: eco.md
   - API:
     - Overview: api_manual.md
+    - AI assistants (MCP): mcp.md
   - Administration:
     - Dashboard: admin/settings.md
     - API Keys: admin/api.md

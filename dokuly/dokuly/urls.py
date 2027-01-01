@@ -45,6 +45,7 @@ urlpatterns = [
     path("", include("tenants.urls")),
     path("", include("eco.urls")),
     path("", include("traceability.urls")),
+    path("", include("mcp_server.urls")),
 
     # Dokuly API
     path("", include("API.v1.urls_assemblies")),
