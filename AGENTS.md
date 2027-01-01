@@ -95,6 +95,7 @@ Every Django view that returns or mutates data **must** enforce access control. 
 1. **Authentication**: Use `@permission_classes([IsAuthenticated])` (DRF) on every view that serves user data. The only exception is endpoints explicitly designed for unauthenticated access (e.g. OODS callbacks, token-protected download endpoints) — these must use signed token verification instead.
 
 2. **Project-scoped access**: After fetching the object(s), call `check_project_access(queryset, request.user)` from `projects.views`. This verifies the user is a member of the object's project (or the object has no project). Return `403 Forbidden` if the check fails.
+
    ```python
    from projects.views import check_project_access
 
@@ -116,6 +117,7 @@ Do **not** skip or weaken these checks, even for "internal" or "utility" endpoin
 ## File Storage Best Practices
 
 **Use `save_file_content()`**: When saving or replacing file content on a `File` object, always use `save_file_content(file_obj, filename, content)` from `files.fileUtilities`. Do not write custom save/delete logic in views. This utility:
+
 - Saves the new file **before** deleting the old one (prevents data loss)
 - Uses UUID-prefixed paths (`uuid4().hex/filename`) to avoid collisions
 - Handles storage cleanup of the old file
@@ -125,6 +127,7 @@ Do **not** skip or weaken these checks, even for "internal" or "utility" endpoin
 **All imports at top of file**: Never use inline imports inside view functions. All `import` and `from ... import` statements belong at the top of the module.
 
 **M2M field names vary by model**: When looking up which entity owns a `File`, note that the field name differs:
+
 - `Part`, `Assembly`, `Document`: `files` (M2M)
 - `Pcba`: `generic_files` (M2M)
 
@@ -156,4 +159,4 @@ See `design.md` for the full specification. Key rules for writing frontend code:
 
 **Sidebar**: Collapses to 56px icon-only below 1610px, expands to 200px on hover. No scale transforms on nav items.
 
-**Dividers**: Use `.dokuly-divider` for hairline separators between content sections. 
+**Dividers**: Use `.dokuly-divider` for hairline separators between content sections.
